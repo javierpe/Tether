@@ -87,6 +87,9 @@ struct DeviceCard: View {
                         }
                         if device.hasWirelessTransport {
                             GlassPill(title: "Desconectar", fullWidth: true) { model.disconnect(device) }
+                        } else if device.address != nil {
+                            // Solo por USB pero anunciado en la red: pasar a Wi‑Fi para poder quitar el cable.
+                            GlassPill(title: "Pasar a Wi‑Fi", systemImage: "wifi", fullWidth: true) { model.connect(device) }
                         }
                     }
                 }

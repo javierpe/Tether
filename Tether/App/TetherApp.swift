@@ -12,6 +12,12 @@ struct TetherApp: App {
             DispatchQueue.main.async { Showcase.open() }
             return
         }
+        if CommandLine.arguments.contains("-live") {
+            let live = AppModel()
+            _model = State(initialValue: live)
+            DispatchQueue.main.async { Showcase.openLive(live) }
+            return
+        }
         #endif
         _model = State(initialValue: AppModel())
     }

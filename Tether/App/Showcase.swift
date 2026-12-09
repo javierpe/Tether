@@ -12,23 +12,39 @@ enum Showcase {
         NSApp.setActivationPolicy(.regular)
         for (index, scene) in scenes().enumerated() {
             for dark in [false, true] {
-                let content = scene.view.environment(scene.model)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: scene.width)
-                let host = NSHostingView(rootView: content)
-                let window = NSWindow(contentRect: NSRect(x: 40 + index * 30, y: 80, width: Int(scene.width), height: 400),
-                                      styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-                window.title = scene.name + (dark ? "-dark" : "")
-                window.titlebarAppearsTransparent = true
-                window.titleVisibility = .hidden
-                window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                window.isReleasedWhenClosed = false
-                window.contentView = host
-                window.setContentSize(host.fittingSize)
-                window.orderFront(nil)
-                windows.append(window)
+                show(scene.view, model: scene.model, title: scene.name + (dark ? "-dark" : ""),
+                     width: scene.width, dark: dark, index: index)
             }
         }
+    }
+
+    /// `Tether -live`: el menú y la verificación reales (con adb) en ventanas normales, para probarlos
+    /// sin abrir el menú de la barra.
+    static func openLive(_ model: AppModel) {
+        NSApp.setActivationPolicy(.regular)
+        show(AnyView(MenuView()), model: model, title: "live-menu", width: 340, dark: false, index: 0, height: 720)
+        show(AnyView(CheckSettingsView()), model: model, title: "live-check", width: 520, dark: false, index: 12, height: 640)
+    }
+
+    private static func show(_ view: AnyView, model: AppModel, title: String, width: CGFloat, dark: Bool,
+                             index: Int, height: CGFloat? = nil) {
+        let content: AnyView = if let height {
+            AnyView(view.environment(model).environment(\.controlActiveState, .key).environment(\.appearsActive, true).frame(width: width, height: height, alignment: .top))
+        } else {
+            AnyView(view.environment(model).fixedSize(horizontal: false, vertical: true).frame(width: width))
+        }
+        let host = NSHostingView(rootView: content)
+        let window = NSWindow(contentRect: NSRect(x: 40 + index * 30, y: 80, width: Int(width), height: 400),
+                              styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        window.title = title
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        window.setContentSize(host.fittingSize)
+        window.orderFront(nil)
+        windows.append(window)
     }
 
     private struct Scene {

@@ -27,7 +27,7 @@ Una ventana de vidrio de 340 pt que sale del ícono de la barra:
 
 | Punto | Estado | Acciones |
 |---|---|---|
-| verde | Conectado (Wi‑Fi o USB) | Ver pantalla · Restablecer red… · Desconectar (si tiene transporte Wi‑Fi) |
+| verde | Conectado (Wi‑Fi o USB) | Ver pantalla · Restablecer red… · Desconectar (si tiene transporte Wi‑Fi) o *Pasar a Wi‑Fi* (si va solo por USB y anuncia su puerto) |
 | contorno | Disponible en la red (vinculado, anunciado por Bonjour) | Conectar |
 | ámbar | Sin autorizar | Explica qué tocar en el teléfono · Desconectar |
 | rojo | Sin respuesta | Desconectar |
@@ -97,6 +97,9 @@ Para trabajar en Xcode: `xcodegen generate && open Tether.xcodeproj`.
 real por pantalla (menú, ocupado, confirmar restablecer, sin adb, vincular, Ajustes) en claro y
 oscuro con datos de ejemplo, sin tocar adb.
 
+**Probar con adb real sin abrir el menú (solo Debug):** `Tether.app/Contents/MacOS/Tether -live` abre el
+menú y la verificación reales en ventanas normales.
+
 **Probar la lógica sin interfaz:** todo `Tether/Core` es Foundation puro:
 
 ```bash
@@ -137,6 +140,8 @@ Tether/
    Ahora solo es USB si todos lo son.
 7. **Después de vincular sin número de serie se conectaba al primer teléfono que se viera,** aunque
    fuera otro. Ahora solo si hay uno solo.
+8. **Desconectar mandaba `adb disconnect` también al serial USB** (fallaba en silencio). Ahora solo a
+   los transportes Wi‑Fi.
 
 ---
 
@@ -189,5 +194,7 @@ Tether/
   `AppModel.background` (GCD); el estado se toca solo en el main actor.
 - **No ejecutar *Restablecer red* en el teléfono del usuario sin preguntar:** le quita el proxy de
   Charlot si lo está usando y puede abrir la pantalla de borrar credenciales.
-- **Pendientes:** probar QR, el diálogo de borrar credenciales con el teléfono desbloqueado y varios
-  dispositivos a la vez con teléfonos reales.
+- **Probado con un Pixel 9 Pro XL real (2026-12-08):** USB, conectar por Wi‑Fi, Ver pantalla (una sola
+  ventana aunque se toque dos veces), Desconectar y la verificación con todo en verde.
+- **Pendientes:** vincular por QR y por código, *Pasar a Wi‑Fi* con el cable puesto, el diálogo de
+  borrar credenciales y varios dispositivos a la vez.

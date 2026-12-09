@@ -132,13 +132,14 @@ final class AppModel {
 
     func connect(_ device: Device) {
         guard let address = device.address else { return }
+        let message = device.isUSB ? "\(device.name) ya va por Wi‑Fi: puedes quitar el cable" : "\(device.name) conectado"
         perform("Conectando…", device: device) {
-            ADB.connect(address: address).map { "\(device.name) conectado" }
+            ADB.connect(address: address).map { message }
         }
     }
 
     func disconnect(_ device: Device) {
-        let transports = device.transports
+        let transports = device.transports.filter(ADB.isWireless) // USB no se desconecta con adb
         perform("Desconectando…", device: device) {
             transports.forEach { ADB.run(["disconnect", $0], timeout: 5) }
             return .success(nil)

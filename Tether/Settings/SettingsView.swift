@@ -165,6 +165,8 @@ struct CheckSettingsView: View {
         }
         .padding(DesignTokens.Spacing.xl)
         .onAppear { model.runChecks() }
+        // Si un teléfono se conecta o se va con la ventana abierta, los semáforos se ponen al día solos.
+        .onChange(of: model.devices.map { "\($0.id)·\($0.state)" }) { model.runChecks() }
     }
 
     private var summary: some View {
