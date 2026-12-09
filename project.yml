@@ -1,0 +1,60 @@
+name: Tether
+
+options:
+  bundleIdPrefix: local
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: es
+
+# El Team ID para firmar viene de Secrets.xcconfig (no se sube; copia Secrets.example.xcconfig).
+configFiles:
+  Debug: Secrets.xcconfig
+  Release: Secrets.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
+
+targets:
+  Tether:
+    type: application
+    platform: macOS
+    sources:
+      - path: Tether
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.tether
+        PRODUCT_NAME: Tether
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_HARDENED_RUNTIME: YES
+        MARKETING_VERSION: "3.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Tether/App/Info.plist
+      properties:
+        CFBundleDisplayName: Tether
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: es
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSLocalNetworkUsageDescription: Tether busca tu teléfono Android en la red Wi‑Fi para la Depuración inalámbrica.
+        NSBonjourServices:
+          - _adb-tls-connect._tcp
+          - _adb-tls-pairing._tcp
+
+schemes:
+  Tether:
+    build:
+      targets:
+        Tether: all
+    run:
+      config: Debug
+    archive:
+      config: Release
