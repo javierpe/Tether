@@ -1,53 +1,22 @@
 #!/bin/zsh
-# Compila Tether.app (universal: Apple Silicon + Intel), la instala en
-# ~/Applications y genera build/Tether.dmg para distribuirla.
+# Genera el proyecto con XcodeGen, compila Tether.app en Release, la instala en ~/Applications
+# y crea build/Tether-<versión>.dmg. Necesita Xcode, XcodeGen y Secrets.xcconfig (Team ID).
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="2.2"
-APP="build/Tether.app"
-rm -rf build
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+if [[ ! -f Secrets.xcconfig ]]; then
+  echo "Falta Secrets.xcconfig: cp Secrets.example.xcconfig Secrets.xcconfig y pon tu Team ID." >&2
+  exit 1
+fi
 
-# Binario universal.
-swiftc -O -target arm64-apple-macos13 -o build/Tether-arm64 Tether.swift
-swiftc -O -target x86_64-apple-macos13 -o build/Tether-x86_64 Tether.swift
-lipo -create build/Tether-arm64 build/Tether-x86_64 -output "$APP/Contents/MacOS/Tether"
-rm build/Tether-arm64 build/Tether-x86_64
+xcodegen generate --quiet
+xcodebuild -project Tether.xcodeproj -scheme Tether -configuration Release \
+  -derivedDataPath build/DerivedData -allowProvisioningUpdates -quiet build
 
-# Ícono.
-swift make_icon.swift build
-iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
-rm -rf build/AppIcon.iconset
+APP="build/DerivedData/Build/Products/Release/Tether.app"
+VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")
 
-cat > "$APP/Contents/Info.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleExecutable</key><string>Tether</string>
-  <key>CFBundleIdentifier</key><string>local.tether</string>
-  <key>CFBundleName</key><string>Tether</string>
-  <key>CFBundleDisplayName</key><string>Tether</string>
-  <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-  <key>CFBundleVersion</key><string>${VERSION}</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
-  <key>LSUIElement</key><true/>
-  <key>NSLocalNetworkUsageDescription</key><string>Tether busca tu teléfono Android en la red Wi‑Fi para la Depuración inalámbrica.</string>
-  <key>NSBonjourServices</key>
-  <array>
-    <string>_adb-tls-connect._tcp</string>
-    <string>_adb-tls-pairing._tcp</string>
-  </array>
-</dict>
-</plist>
-PLIST
-
-codesign --force --sign - "$APP" >/dev/null
-
-# Instalación local.
+# Instalación local. No la cierra ni la abre: usa  pkill -x Tether; ./build.sh && open ~/Applications/Tether.app
 mkdir -p ~/Applications
 rm -rf ~/Applications/Tether.app
 cp -R "$APP" ~/Applications/
@@ -55,6 +24,7 @@ echo "Instalada en ~/Applications/Tether.app"
 
 # DMG con acceso directo a /Applications para arrastrar e instalar.
 STAGE="build/dmg"
+rm -rf "$STAGE" build/Tether-*.dmg
 mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"

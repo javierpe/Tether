@@ -1,0 +1,7 @@
+Secrets.xcconfig
+Tether.xcodeproj/
+build/
+DerivedData/
+*.xcresult
+.DS_Store
+xcuserdata/
